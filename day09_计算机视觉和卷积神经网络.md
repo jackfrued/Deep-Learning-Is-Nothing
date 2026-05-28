@@ -773,7 +773,7 @@ def main():
     if torch.cuda.is_available():
         device = torch.device('cuda')
     elif torch.backends.mps.is_available():
-        device = torch.device('mps')  # 针对 macOS 用户的硬件加速
+        device = torch.device('mps')
     else:
         device = torch.device('cpu')
     print(f'当前运行设备: {device}')
@@ -888,7 +888,7 @@ def main():
     if torch.cuda.is_available():
         device = torch.device('cuda')
     elif torch.backends.mps.is_available():
-        device = torch.device('mps')  # 针对 macOS 用户的硬件加速
+        device = torch.device('mps')
     else:
         device = torch.device('cpu')
     print(f'当前运行设备: {device}')
@@ -977,7 +977,7 @@ def main():
     if torch.cuda.is_available():
         device = torch.device('cuda')
     elif torch.backends.mps.is_available():
-        device = torch.device('mps')  # 针对 macOS 用户的硬件加速
+        device = torch.device('mps')
     else:
         device = torch.device('cpu')
     print(f'当前运行设备: {device}')
@@ -1105,7 +1105,7 @@ def main():
     if torch.cuda.is_available():
         device = torch.device('cuda')
     elif torch.backends.mps.is_available():
-        device = torch.device('mps')  # 针对 macOS 用户的硬件加速
+        device = torch.device('mps')
     else:
         device = torch.device('cpu')
 
