@@ -1,16 +1,16 @@
-# day05-06_深度学习与PyTorch入门.md
+# day05-06_深度学习与PyTorch入门
 
 ## 1. 什么是深度学习
 
 深度学习（Deep Learning）是人工智能领域中最核心、最重要的技术之一，如下图所示。我们熟悉的大模型、ChatGPT、自动驾驶、人脸识别、AI 绘画、语音助手等，几乎全部建立在深度学习的基础之上。
 
-<img src="assets/ai_ml_dl.png" style="zoom:50%;">
+<img src="assets/ai_ml_dl.png">
 
 1. 人工智能（AI）的目标是让机器具备类似人类的智能行为。
 2. 机器学习（Machine Learning）强调让机器从数据中自动学习规律。
 3. 深度学习（Deep Learning）使用多层神经网络自动学习复杂特征和模式。
 
-简单来说，深度学习的本质就是使用深度神经网络模型，让机器自动从海量数据中学习规律。这里的“深度”指的是神经网络模型的层次很多（如：64层、128层），这里的“学习”并不是像人类一样阅读和理解，而是**不断调整参数，使模型输出越来越接近真实答案**。例如我们给模型大量标记过的图片来训练它识别猫和狗，模型一开始完全不知道什么是猫什么是狗，但是模型会不断地**预测**、**计算误差**、**调整参数**、**再预测**。经过大量训练后，模型会学习到拥有哪些特征的更接近猫，拥有哪些特征的更接近狗，这就是所谓的学习。
+简单来说，**深度学习的本质就是使用深度神经网络模型**，让机器自动从海量数据中学习规律。这里的“深度”指的是神经网络模型的层次很多（如：64层、128层），这里的“学习”并不是像人类一样阅读和理解，而是**不断调整参数，使模型输出越来越接近真实答案**。例如我们给模型大量标记过的图片来训练它识别猫和狗，模型一开始完全不知道什么是猫什么是狗，但是模型会不断地**预测**、**计算误差**、**调整参数**、**再预测**。经过大量训练后，模型会学习到拥有哪些特征的更接近猫，拥有哪些特征的更接近狗，这就是所谓的学习。
 
 我们再来简单的说一下神经网络模型，神经网络是一种受人脑神经元启发而设计的数学模型。人脑中，神经元彼此连接，信息不断传递，神经网络模仿了这种结构，但它的本质是大量的数学运算（尤其是矩阵乘法运算，GPU 擅长并行矩阵乘法运算），其公式如下所示。
 $$
@@ -18,11 +18,53 @@ $$
 $$
 其中，$\mathbf{x}$ 和 $\mathbf{y}$ 分别是输入向量和输出向量，$W$ 是权重（模型从数据中学到的核心规律），$\mathbf{b}$ 是偏置项（对运算结果进行平移微调），$f$ 是激活函数（引入非线性因素，解决复杂非线性问题）。
 
-深度学习之所以强大，最关键的一点是它能**自动学习和提取特征**，实现“端到端”的学习（中间过程是黑盒子不需要人工干预），而传统的机器学习需要花大量的时间做特征工程，而这个过程又非常依赖于主观经验和统计思维。神经网络模型其实并不是新鲜玩意，深度学习为什么在近十多年突然爆发，主要有三个原因：**数据爆炸**（大数据）、**算力飞升**（GPU/TPU）、**算法突破**（CNN、RNN、Transformer 等）。当然，任何时候算法的地位都是举足轻重的，大家可以想一下，Transformer 架构的出现是不是改变了整个 AI 行业。
+深度学习之所以强大，最关键的一点是它能**自动学习和提取特征**，实现“端到端”的学习（中间过程是黑盒子不需要人工干预），而传统的机器学习需要花大量的时间做特征工程，而这个过程又非常依赖于主观经验和统计思维。神经网络模型其实并不是新鲜玩意，深度学习为什么在近十多年突然爆发，主要有三个原因：**数据爆炸**（大数据）、**算力飞升**（GPU/TPU）、**算法突破**（CNN、RNN、Transformer 等）。当然，任何时候算法的地位都是举足轻重的，大家可以想一下，Transformer 架构的出现是不是改变了整个 AI 行业。下面的表格对比了深度学习和传统机器学习的差别。
+
+| 维度         | 机器学习                                                     | 深度学习                                                     |
+| ------------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| **数据依赖** | 小样本表现较好，数据量达到一定瓶颈后效果边际递减。           | 数据量越大、模型越深，效果越好（无上限）。                   |
+| **特征工程** | 非常重要，需要专家手动提取和选择特征。                       | 自动提取，神经网络通过多层堆叠，自底向上自动组合出高阶特征。 |
+| **算力需求** | CPU 即可胜任，几分钟到几小时内完成训练。                     | 极度依赖 GPU/TPU，有的训练需要数天甚至数月。                 |
+| **可解释性** | 决策树、线性回归等模型的逻辑清晰，易于向业务方解释（白盒），可解释性高。 | 数亿到千亿参数交织，很难精准解释某个输出的物理意义，可解释性低。 |
+| **适用场景** | 表格数据（Excel 结构化数据）、风控信用评分、客户流失预测等。 | 非结构化数据（图像、视频、语音、自然语言文本、大语言模型）。 |
+
+> **经验**：如果你的样本只有几千条，千万别盲目上深度学习，传统机器学习（如 XGBoost、LightGBM）的效果通常会碾压深度学习。深度学习必须考虑硬件成本，如何进行多卡分布式训练、混合精度训练是必备技能。深度学习由于是“黑盒”，通常需要结合 SHAP 等可解释性工具来评估。实际工作中，不建议从头开始训练模型，通常都是“预训练+微调”或者“迁移学习”。
 
 ## 2. PyTorch环境安装
 
-PyTorch 的初始版本由 Adam Paszke、Sam Gross、Soumith Chintala 等人牵头开发，由 Facebook 赞助。2017 年 1 月，Facebook 人工智能研究院（FAIR）团队在GitHub上开源了 [PyTorch]()，它是一个简洁且高效快速的深度学习框架。目前，PyTorch 在学术界和工业界都得到了欢迎和认可。
+PyTorch 的初始版本由 Adam Paszke、Sam Gross、Soumith Chintala 等人牵头开发，由 Facebook 赞助。2017 年 1 月，Facebook 人工智能研究院（FAIR）团队在 GitHub 上开源了 [PyTorch](https://github.com/pytorch/pytorch)，它是一个简洁且高效快速的深度学习框架。目前，PyTorch 在学术界和工业界都得到了欢迎和认可。
+
+> **说明**：目前全球工业界和学术界已经高度垄断，深度学习基本只需关注以下几个由大厂主导的最流行框架：
+>
+> 1. PyTorch（Meta / 开源社区）
+>
+>     - **地位**：目前学术界绝对的王者，且在大模型（LLM）和生成式 AI 时代已经成为工业界事实上的首选标准。
+>
+>     - **特点**：采用动态计算图。编写 PyTorch 代码就像写原生 Python 交互一样自然，报错信息直观。
+>
+>     - **生态**：拥有无敌的生态圈。例如 Hugging Face（Transformers 库）基本完全基于 PyTorch 驱动。
+>
+>     - **适用**：大语言模型（LLM）微调、计算机视觉（CV）、自然语言处理（NLP）研发及快速落地。
+>
+> 2. TensorFlow & Keras（Google）
+>
+>     - **地位**：老牌工业级霸主。虽然在学术界和大模型领域被 PyTorch 抢了风头，但在传统企业、移动端/边缘出海设备、广告推荐系统的工业流水线中，依然根基深厚。
+>
+>     - **特点**：早期采用静态计算图（2.0 后也支持动态，并深度集成了高层 API Keras）。它的核心优势在于工程化能力极强。
+>
+>     - **生态**：拥有完美的生产部署工具链。例如 TFX（端到端流水线）、TensorFlow Serving（高性能模型服务器）、TensorFlow Lite（手机/IoT 设备端部署）。
+>
+>     - **适用**：大型企业成熟的工业流水线部署、移动端/嵌入式设备 AI 落地。
+>
+> 3. JAX（Google）
+>
+>     - **地位**：后起之秀，高性能计算的“高精尖”武器。
+>
+>     - **特点**：它严格来说不是一个纯粹的深度学习框架，而是一个结合了 Autograd（自动求导）和 XLA（加速线性代数编译器）的高性能数值计算库。它遵循函数式编程范式，速度极快。
+>
+>     - **生态**：Google 的很多顶级大模型（如 Gemini 的部分组件）和顶尖 AI 实验室（如 DeepMind）在超大规模并行训练时会重度使用基于 JAX 及其上层库 Flax。
+>
+>     - **适用**：超大规模分布式训练、科学计算、对极致性能有追求的前沿 AI 研究。
 
 ### 2.1 安装
 
@@ -125,13 +167,13 @@ device = torch.device(
 
 ### 2.3 重点
 
-PyTorch 和 CUDA 必须兼容，NVIDIA 驱动版本只需要大于等于 CUDA 版本要求即可。PyTorch 支持 MPS，但是要记住 MPS 不等于完全等价于 CUDA（可能遇到 NotImplementedError 运行时错误或者 falling back to CPU 警告），CUDA 对 PyTorch 算子的支持更完整。Windows 系统上安装 PyTorch 还有可能还需要打一些补丁包（如：Visual C++ Redistributable）。如果暂时搞不定这些问题，可以统一使用 CPU 版本，我们后面的案例基本上也能在 CPU 上跑，只是性能会稍微糟糕一些。
+**PyTorch 和 CUDA 版本需要兼容**；对于 NVIDIA 驱动而言，驱动版本需要满足 PyTorch 所使用 CUDA Runtime 的最低要求。简单的说，PyTorch 使用的 CUDA 版本 ≤ NVIDIA 驱动支持的 CUDA 版本（你用 `nvidia-smi` 查看到的版本信息）。PyTorch 支持 MPS，但是要记住 MPS 不等于完全等价于 CUDA（可能遇到 **NotImplementedError** 运行时错误或者 **falling back to CPU** 警告），CUDA 对 PyTorch 算子的支持更完整。Windows 系统上安装 PyTorch 还有可能还需要打一些补丁包（如：Visual C++ Redistributable）。如果暂时搞不定这些问题，可以统一使用 CPU 版本，我们后面的案例基本上也能在 CPU 上跑，只是性能会稍微糟糕一些。
 
 ## 3. 创建和使用张量
 
 张量（Tensor）是 PyTorch 中最为重要的数据类型，它的本质就是一个多维数组，类似于 NumPy 中的 ndarray 类型。你可以用它表示标量、向量（一维张量）、矩阵（二维张量）、时间序列、灰度图（三维张量）或更高维的数组，与此同时，它还承载了深度学习所需的两大核心超能力：**GPU 加速**与**自动求导**。
 
-<img src="assets/tensors.png" style="zoom:50%;">
+<img src="assets/tensors.png">
 
 下表对 ndarray 和 Tensor 进行了简单的对比。
 
@@ -147,7 +189,7 @@ PyTorch 和 CUDA 必须兼容，NVIDIA 驱动版本只需要大于等于 CUDA �
 我们可以使用下面的方式来创建 Tensor 对象。
 
 ```python
-t1 = torch.tensor([1, 2, 3])
+t1 = torch.tensor([1.1, 2.2, 3.3])
 t2 = torch.tensor([[1, 2, 3], [4, 5, 6]])
 t3 = torch.zeros((3, 2))
 t4 = torch.zeros_like(t2)
@@ -176,11 +218,13 @@ PyTorch 提供了丰富的 CPU 和 GPU 对应的张量类型。我们最常用�
 | **`torch.float32`** (`torch.float`)  | 单精度浮点数    | 4 字节 | **默认浮点类型**。绝大多数网络权重、输入数据的标准格式。精度与速度的最佳平衡点。 |
 | **`torch.float16`** (`torch.half`)   | 半精度浮点数    | 2 字节 | **混合精度训练（AMP）的主力**。显存减半，速度翻倍。由于动态范围小，直接训练容易遭遇**数值下溢（变成 0）**。 |
 | **`torch.bfloat16`**                 | 大脑浮点数      | 2 字节 | **大模型训练标配**。虽然也是 16 位，但它的指数位与 float32 不同，不易溢出，比 float16 稳定得多，但需要现代 GPU（如 RTX 30/40/50 系列、A100/H100）支持。 |
-| **`torch.float64`** (`torch.double`) | 双精度浮点数    | 8 字节 | **极少使用**（显存吞噬者且 GPU 计算极慢）。                  |
+| **`torch.float64`** (`torch.double`) | 双精度浮点数    | 8 字节 | **极少使用**（显存吞噬者且 GPU 计算极慢），OOM 风险！！！    |
 | **`torch.int64`** (`torch.long`)     | 长整型          | 8 字节 | **索引、标签专用**。目标分类的标签（Label）、NLP 中的词向量索引（Token ID）、`nn.Embedding` 的输入，**必须**是 `int64`。 |
 | **`torch.int32`** (`torch.int`)      | 标准整型        | 4 字节 | 几乎不怎么使用。                                             |
 | **`torch.uint8`**                    | 无符号 8 位整型 | 1 字节 | 范围 0~255。常用于存储**原始灰度图像或 RGB 图像的像素值**（归一化之前的值）。 |
 | **`torch.bool`**                     | 布尔型          | 1 字节 | **掩码（Mask）专用**。存储 `True/False`，常用于注意力机制（Attention）的 Padding Mask，或者通过条件表达式（如 `x > 0`）生成的比对矩阵。 |
+
+> **说明**：可以通过 `torch.backends.mkldnn.is_available()` 判定你的硬件环境是否支持 `bfloat16` 类型。通常，RTX 30 以后基本都能支持，苹果 M2 以后都能支持，M1 不支持。
 
 可以通过`dtype`属性了解张量的数据类型，如下所示。
 
@@ -191,14 +235,14 @@ print(x.dtype)
 
 不同类型的张量在运算时会报错，转换类型有以下几种方式。
 
-方式一：使用`to`方法。
+**方式一**：使用`to`方法。
 
 ```python
 x = torch.arange(0, 10)
 x = x.to(torch.float32)
 ```
 
-方式二：使用类型方法。
+**方式二**：使用类型方法。
 
 ```python
 x = torch.randn(5, 3)
@@ -207,7 +251,7 @@ x_long = x.long()
 x_bool = x.bool()
 ```
 
-方式三：使用`type`方法。
+**方式三**：使用`type`方法。
 
 ```python
 x = torch.arange(0, 10)
@@ -216,7 +260,7 @@ x = x.type(torch.bfloat16)
 
 **面试题**：为什么大模型都在用 `bfloat16`（BF16）而不是 `float16`（FP16）?
 
-答：**FP16 的痛点**：FP16 的阶码（指数位）比较短，它能表示的最大数值只有 `65504`。在大模型训练中，梯度很容易超过这个范围导致 `NaN`（数值溢出），必须配合复杂的 `GradScaler`（梯度缩放）使用。**BF16 的改进**：Google 提出的 `bfloat16` 牺牲了精度（尾数位），把指数位做得和 `float32` 一模一样。这意味着 **BF16 拥有和 FP16 相同的内存占用（16位），却拥有和 FP32 完全相同的数值范围**。大模型训练时可以直接平替 FP32，基本不会发生突发的 `NaN`。
+答：**FP16 的痛点**：FP16 的阶码（指数位）比较短，它能表示的最大数值只有 `65504`。在大模型训练中，梯度很容易超过这个范围导致 `NaN`（数值溢出），必须配合复杂的 `GradScaler`（梯度缩放）使用。**BF16 的改进**：Google 提出的 `bfloat16` 牺牲了精度（尾数位），把指数位做得和 `float32` 一模一样。这意味着 **BF16 拥有和 FP16 相同的内存占用（16位），却拥有和 FP32 完全相同的数值范围**。大模型训练时可以直接平替 FP32，基本不会发生突发的 `NaN`（上溢出）。
 
 ### 3.3 属性
 
@@ -253,40 +297,116 @@ print(x.is_contiguous())  # 内存是否连续
 
     > **注意**：切片索引、扩展操作与原张量共享内存，效率极高，不占用新的显存；布尔索引、花式索引会创建副本，有性能开销，但是相对更加安全，修改操作不影响原张量的数据。
 
-    上面的索引运算类似于 NumPy 中的操作，大家并不陌生。在复杂的神经网络模型中，我们可能需要用一个动态变化的 Tensor 作为索引去提取数据或，而且要求 GPU 硬件加速。为了解决这个问题，PyTorch 中提供了两个函数：`gather`和`scatter`。
+    上面的索引运算类似于 NumPy 中的操作，大家并不陌生。在复杂的神经网络模型中，我们可能需要用一个动态变化的 Tensor 作为索引去提取数据，而且要求 GPU 硬件加速。为了解决这个问题，PyTorch 中提供了两个函数：`gather`和`scatter`，我们先来看看 `gather` 函数的用法，它负责把分散的数据收集起来，相当于我给你一张地址清单（index），你帮我把这些地方的数据取出来凑在一起。
+
+    例子：
 
     ```python
     x1 = torch.arange(24).reshape(4, 6)
     labels = torch.tensor([[1], [3], [5]])
     result = torch.gather(x1, dim=1, index=labels)
+    print(x1)
     print(result)
     ```
 
     输出：
 
     ```
-    tensor([[ 1],
-            [ 8],
-            [15],
-            [23]])
+    tensor([[ 0,  1,  2,  3,  4,  5],
+            [ 6,  7,  8,  9, 10, 11],
+            [12, 13, 14, 15, 16, 17],
+            [18, 19, 20, 21, 22, 23]])
+    tensor([[1],
+            [9],
+            [17]])
     ```
+
+    例子：
 
     ```python
-    x2 = torch.zeros(4, 6)
-    labels = torch.tensor([[1], [3], [5]])
-    result = torch.scatter(x2, dim=1, index=labels, value=1.0)
+    x1 = torch.arange(24).reshape(4, 6)
+    labels = torch.tensor([[1, 3, 5], [0, 2, 4]])
+    result = torch.gather(x1, dim=1, index=labels)
+    print(x1)
     print(result)
     ```
 
     输出：
 
+    ```
+    tensor([[ 0,  1,  2,  3,  4,  5],
+            [ 6,  7,  8,  9, 10, 11],
+            [12, 13, 14, 15, 16, 17],
+            [18, 19, 20, 21, 22, 23]])
+    tensor([[1, 3, 5],
+            [6, 8, 10]])
+    ```
+
+    例子：
+
+    ```python
+    x1 = torch.arange(24).reshape(4, 6)
+    labels = torch.tensor([[1, 3]])
+    result = torch.gather(x1, dim=1, index=labels)
+    print(x1)
+    print(result)
+    ```
+
+    输出：
+
+    ```
+    tensor([[ 0,  1,  2,  3,  4,  5],
+            [ 6,  7,  8,  9, 10, 11],
+            [12, 13, 14, 15, 16, 17],
+            [18, 19, 20, 21, 22, 23]])
+    tensor([[6, 19]])
+    ```
+
+    `gather` 的应用场景如下所示。
+
+    ```python
+    import torch
+    
+    # 1. 模型的预测概率（2张图片，每张图有3个类别（猫、狗、猪）的概率）
+    probs = torch.tensor([
+        [0.1, 0.7, 0.2],
+        [0.6, 0.1, 0.3],
+    ])
+    
+    # 2. 真实的标签
+    labels = torch.tensor([1, 2]).reshape(-1, 1)
+    # 3. 收集正确类别的概率（在列维度 dim=1 上收集）
+    target_probs = torch.gather(probs, dim=1, index=labels)
+    print(target_probs)  # ???
+    ```
+    
+    再来看看 `scatter`，它负责把数据分发到各个地方，相当于我给你一个或多个值（value / src）和一张投放位置清单（index），你把数据放进一个大容器里。
+    
+    ```python
+    x2 = torch.zeros(4, 6)
+    labels = torch.tensor([[1], [3], [5], [4]])
+    result = torch.scatter(x2, dim=1, index=labels, value=1.0)
+    # srcs = torch.tensor([[5.5], [6.6], [7.7], [8.8]])
+    # result = torch.scatter(x2, dim=1, index=labels, src=srcs)
+    print(result)
+    print(result[..., 1:])
+    ```
+    
+    输出：
+    
     ```
     tensor([[0., 1., 0., 0., 0., 0.],
             [0., 0., 0., 1., 0., 0.],
             [0., 0., 0., 0., 0., 1.],
-            [0., 0., 0., 0., 0., 0.]])
+            [0., 0., 0., 0., 1., 0.]])
+    tensor([[1., 0., 0., 0., 0.],
+            [0., 0., 1., 0., 0.],
+            [0., 0., 0., 0., 1.],
+            [0., 0., 0., 1., 0.]])    
     ```
-
+    
+    > **说明**：大家看看上面的操作是不是相当于把数字标签处理成了独热编码（One-Hot），后续的切片是不是相当于 drop first 操作。
+    
 2. 算术运算
 
     ```python
@@ -303,7 +423,7 @@ print(x.is_contiguous())  # 内存是否连续
 
     > **提示**：上面的运算也可以换成方法调用，分别是`add`、`sub`、`mul`、`div`、`floor_divide`、`pow`、`remainder`，这些的运算并不会改变 a 和 b。其中，求余数也可以使用`fmod`方法，但`fmod`和`remainder`正负号逻辑不同，一个遵循 C++ 求模规则，一个遵循 Python 求模规则。
     >
-    > **建议**：在生成式对抗网络（GAN）的周期性步数或索引循环计算中，要使用`remainder`或`%`来避免出现负数，这种方式也更符合 Python 开发者的直觉。
+    > **建议**：在生成对抗网络（GAN）的周期性步数或索引循环计算中，要使用`remainder`或`%`来避免出现负数，这种方式也更符合 Python 开发者的直觉。
 
 3. 原地操作
 
@@ -335,6 +455,7 @@ print(x.is_contiguous())  # 内存是否连续
         ```python
         a = torch.tensor([[1, 2], [-1, 3], [4, -2], [5, -3]])
         b = torch.tensor([[3, 1, 2], [2, 1, -4]])
+        # matrix multiply
         print(torch.mm(a, b))
         print(a @ b)
         ```
@@ -345,13 +466,31 @@ print(x.is_contiguous())  # 内存是否连续
 
         ```python
         Q = torch.randn(32, 12, 64)
-        K = torch.randn(32, 64, 12)
-        print(torch.bmm(Q, K))
+        K_T = torch.randn(32, 64, 12)
+        print(torch.bmm(Q, K_T))
         ```
 
     - 通用高维矩阵乘法：`torch.matmul()`。这个函数比`mm`和`bmm`更加聪明，如果输入高维矩阵，它会自动将前面的维度视为 Batch 维度，在最后的两个维度进行标准的矩阵乘法运算。
 
     - 向量内积和外积：`torch.inner(u, v)`和`torch.outer(u, v)`。
+
+        ```python
+        # 用户的观影偏好（喜剧片、推理片、言情片、恐怖片）
+        user_embedding = torch.tensor([0.9, 0.8, 0.1, 0.2])
+        
+        # 三部不同的电影的属性特征
+        movie_embedding = torch.tensor([
+            [0.8, 0.6, 0.3, 0.0],
+            [0.9, 0.1, 0.8, 0.2],
+            [0.5, 0.9, 0.0, 0.3],
+        ])
+        
+        scores = torch.inner(user_embedding, movie_embedding)
+        user_norm = torch.linalg.norm(user_embedding)
+        movie_norms = torch.linalg.norm(movie_embedding, dim=1)
+        similarities = scores / (user_norm * movie_norms)
+        print(similarities)
+        ```
 
 5. 统计归约
 
@@ -434,7 +573,7 @@ print(x.is_contiguous())  # 内存是否连续
     ```python
     x = torch.arange(12)
     y = x.view(3, 4)
-    z = x.reshape(4, 3)
+    z = y.reshape(4, 3)
     print(y)
     print(z)
     ```
@@ -507,7 +646,7 @@ print(x.is_contiguous())  # 内存是否连续
             [1, 2, 1, 2, 1, 2, 1, 2]])
     ```
 
-    > **提示**：在能触发广播机制或能用`expand()`的场景下，绝不应该使用`repeat()`，它会申请更多的显存，可能是潜在的性能杀手。
+    > **提示**：在能触发广播机制或能用`expand()`的场景下，绝不应该使用`repeat()`，它会申请更多的显存，可能是潜在的性能杀手。 
 
 ### 3.6 转换
 
@@ -535,7 +674,7 @@ print(a2.__array_interface__['data'][0])
 print(t2.data_ptr())
 ```
 
-如果需要将张量处理成 NumPy 的数组，可以使用 `tensor.numpy()` 方法，这个操作相当于是`from_numpy()` 的拟操作，同样不复制数据，二者共享内存。如果想从张量转回数组且不想污染原来的张量，可以先调用 `.clone()` 创建一个副本，再调用 `.numpy()` 方法。
+如果需要将张量处理成 NumPy 的数组，可以使用 `tensor.numpy()` 方法，这个操作相当于是`from_numpy()` 的逆操作，同样不复制数据，二者共享内存。如果想从张量转回数组且不想污染原来的张量，可以先调用 `.clone()` 创建一个副本，再调用 `.numpy()` 方法。
 
 ```python
 t3 = torch.tensor([1, 2, 3])
@@ -577,13 +716,13 @@ dy = f'(x_0) \cdot \Delta x
 $$
 简单的说，**导数关注的是变化率**，**微分关注的是变化量**。下面的两种表格分别展示了常用初等函数的求导公式以及复合函数求导法则，希望对大家有所帮助。
 
-<img src="assets/derivation.png" style="zoom:49%;">
+<img src="assets/derivation.png">
 
-<img src="assets/composite_function_derivation.png" style="zoom:50%;">
+<img src="assets/composite_function_derivation.png">
 
 PyTorch 提供了一个核心引擎叫 **Autograd**（自动求导），它免去了我们手动推导和编写导数公式的麻烦。PyTorch 自动求导的核心机制可以概括为以下几点：
 
-1. 追踪计算图（Computational Graph）。当你创建一个张量（Tensor）并设置 `requires_grad=True` 时，PyTorch 开始像录像机一样记录该张量参与的所有数学运算。这些运算步骤会构建起一张有向无环图（DAG），叶子节点是输入参数，根节点是最终的输出。
+1. 计算图（Computational Graph）。当你创建一个张量（Tensor）并设置 `requires_grad=True` 时，PyTorch 开始像录像机一样记录该张量参与的所有数学运算。这些运算步骤会构建起一张有向无环图（DAG），叶子节点是输入参数，根节点是最终的输出。
 2. 反向传播（Backpropagation）。当你在最终的输出张量上调用 `.backward()` 时，Autograd 引擎会沿着这张计算图**从后往前**依据微积分的**链式法则**自动计算梯度，并将结果存储在每个相关张量的 `.grad` 属性中。
 
 下面我们看两个简单的例子。
@@ -601,10 +740,11 @@ $$
 
 ```python
 x = torch.tensor(2.0, requires_grad=True)
+# forward
 y = x * x + 2 * x - 3
 
 # 调用 autograd 模块的 grad 函数求导
-print(torch.autograd.grad(outputs=y, inputs=x, create_graph=True)[0])
+# print(torch.autograd.grad(outputs=y, inputs=x, create_graph=True)[0])
 
 # 更为简单的做法（反向传播）
 y.backward()
@@ -678,7 +818,7 @@ x = torch.randn(128, 4)
 y = torch.randint(0, 3, (128, ))
 
 dataset = TensorDataset(x, y)
-loader = DataLoader(dataset, batch_size=16)
+loader = DataLoader(dataset, batch_size=16, shuffle=True)
 for batch_x, batch_y in loader:
     print(f'{batch_x = }')
     print(f'{batch_y = }')
@@ -693,7 +833,9 @@ from torch.utils.data import DataLoader, Dataset
 
 
 class IrisDataset(Dataset):
+  
     def __init__(self):
+        super().__init__()
         iris = load_iris()
         self.X = torch.tensor(iris.data, dtype=torch.float32)
         self.y = torch.tensor(iris.target, dtype=torch.int64)
@@ -741,9 +883,13 @@ if __name__ == '__main__':
 | `dataset`     | 无         | 必须传入的 `torch.utils.data.Dataset` 对象。                 |
 | `batch_size`  | 1          | 每一批运送的样本数。**显存足够时，调大它可以让 GPU 矩阵并行度更高，训练更稳更快**。一般设置为 32、64、128、256。 |
 | `shuffle`     | `False`    | 训练集**必须**设为 `True`，以打乱分布；验证集和测试集一般设为 `False`。 |
-| `num_workers` | 0          | 异步加载数据的进程数。**生产环境中提升训练速度的绝杀参数**。一般根据服务器 CPU 核心数决定（如设为显卡数量的 4 倍，或者设为 $4, 8, 16$）。设为 0 代表只用主进程顺序读取。 |
+| `num_workers` | 0          | 异步加载数据的进程数。**生产环境中提升训练速度的绝杀参数**。一般根据服务器 CPU 核心数决定（如设为显卡数量的 4 倍，或者设为 4、8、16）。设为 0 代表只用主进程顺序读取。 |
 | `pin_memory`  | `False`    | 如果显存充裕，且你的数据需要频繁从内存 `.cuda()` 拷到显卡上，**强烈建议设为 `True`**。它会把内存锁定在“锁页内存”中，数据传输速度会直接拉满。 |
 | `drop_last`   | `False`    | 是否丢弃最后一个不够一个完整 Batch 的尾巴数据。如果是多卡分布式训练（DDP）或者 BatchNorm 层对 Batch 大小极度敏感，建议设为 `True`，防止最后那个很小的 Batch 导致梯度大幅抖动。 |
+
+> **面试题**：DataLoader 的 pin_memory 是做什么的？
+>
+> `pin_memory=True` 会把 DataLoader 生成的 batch 放到页锁定内存（Pinned Memory）中。GPU 可以通过 DMA 直接从这块内存读取数据，避免从普通可分页内存到页锁定内存的额外复制，从而加速 CPU 到 GPU 的数据传输。通常需要与 `non_blocking=True` 配合使用，在 CUDA 训练场景下能提升数据加载和训练流水线的并行度，提高 GPU 利用率；CPU 训练时则没有意义。
 
 这里，我们以学生刷题准备考试为例，再给大家讲讲 Dataset、Epoch、Batch Size、Iteration 这几个概念。
 
@@ -782,7 +928,7 @@ import matplotlib.pyplot as plt
 from sklearn.datasets import load_iris
 
 X, y = load_iris(return_X_y=True)
-petal_length, petal_width = X[:, 2:3], X[:, 3:4]
+petal_length, petal_width = X[:, 2], X[:, 3]
 plt.scatter(petal_length, petal_width, marker='*')
 plt.xlabel('Petal Length')
 plt.ylabel('Petal Width')
@@ -795,7 +941,7 @@ plt.show()
 
 从上图中不难看出，花瓣的长度和宽度存在正向线性相关性，如果我们想找出这个线性方程该怎么做呢？接下来，我们不借用任何现成的神经网络框架，只用原始的 Tensor 和刚才学到的自动求导，把一个线性方程训练出来，过程如下图所示。
 
-<img src="assets/train_model.png" style="zoom:50%;">
+<img src="assets/train_model.png">
 
 ```python
 import torch
@@ -870,13 +1016,12 @@ print(f"\n训练结束！得到的最终方程为: y = {w.item():.2f} * x + {b.i
 import numpy as np
 import matplotlib.pyplot as plt
 
-X = np.linspace(0, 20, num=200)
+X = np.linspace(0, 20, num=20000)
 y = X + np.sin(X) * 2 + np.random.normal(size=X.shape)
 plt.scatter(X, y)
 plt.show()
 ```
 
-输出：
+期望：
 
-<img src="assets/homework_scatter.png" style="zoom:50%;">
-
+<img src="assets/nonlinear_regression_fit.png">
